@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e9e6df">
+<title>KRILLION — Play After Hours</title>
+<style>
+@font-face{font-family:Graphik;src:local("Graphik")} 
+:root{--paper:#e9e6df;--ink:#171816;--muted:#77786f;--line:#c9c7be;--acid:#d8ff43;--lilac:#c7baff;--coral:#ff8069;--blue:#a9c8ff;--white:#f8f7f2;--shadow:0 24px 60px #17181618}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Graphik,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em}
+button{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1240px,calc(100% - 64px));margin:auto}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.wordmark{font-size:18px;font-weight:850;letter-spacing:-.07em}
+.nav-right{display:flex;align-items:center;gap:24px;font-size:12px}
+.nav-right a{opacity:.65;transition:opacity .2s}.nav-right a:hover{opacity:1}
+.nav-cta{padding:11px 16px;border:1px solid var(--ink);border-radius:99px;opacity:1!important}
+.hero{min-height:660px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:20px;padding:70px 0 86px;position:relative;overflow:hidden}
+.hero-copy{position:relative;z-index:2}
+.hero h1{font-size:clamp(76px,12vw,160px);line-height:.78;letter-spacing:-.105em;font-weight:800;margin:0 0 34px}
+.hero h1 span{display:block;color:#85867d}
+.hero-desc{font-size:clamp(16px,1.8vw,21px);line-height:1.4;max-width:420px;letter-spacing:-.045em}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.btn{border:1px solid var(--ink);border-radius:99px;padding:14px 19px;background:transparent;font-size:12px;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.btn:hover{background:var(--ink);color:var(--white);transform:translateY(-2px)}
+.btn.dark{background:var(--ink);color:var(--white)}.btn.dark:hover{background:#41443d}
+.stage{height:490px;position:relative;display:grid;place-items:center;perspective:1000px}
+.orbit{position:absolute;width:410px;height:410px;border:1px solid #17181630;border-radius:50%;transform:rotateX(68deg) rotateZ(-28deg);animation:orbit 24s linear infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #17181625;border-radius:50%;inset:34px}
+.orbit:after{inset:78px}
+.sculpture{position:relative;width:290px;height:330px;transform-style:preserve-3d;animation:float 6s ease-in-out infinite}
+.sculpture .blob{position:absolute;border-radius:44% 56% 62% 38%/43% 42% 58% 57%;filter:drop-shadow(18px 28px 22px #17181630)}
+.blob.a{width:220px;height:230px;background:radial-gradient(circle at 32% 25%,#f6ffb1 0 5%,#d8ff43 22%,#9dbb1f 65%,#667d15 100%);left:22px;top:38px;transform:rotate(-24deg) translateZ(45px)}
+.blob.b{width:158px;height:170px;background:radial-gradient(circle at 35% 25%,#e5ddff,#9d8be7 58%,#6654ba);left:112px;top:122px;transform:rotate(28deg) translateZ(90px);mix-blend-mode:multiply}
+.blob.c{width:86px;height:92px;background:radial-gradient(circle at 30% 25%,#ffd4c9,#ff8069 65%,#c34d3a);left:4px;top:195px;transform:rotate(18deg) translateZ(120px)}
+.sphere{position:absolute;width:54px;height:54px;border-radius:50%;right:30px;top:26px;background:radial-gradient(circle at 30% 25%,#fff,#a9c8ff 48%,#4f77bd);box-shadow:12px 18px 25px #17181635;transform:translateZ(150px)}
+.spark{position:absolute;font-size:32px;font-weight:300}.spark.one{right:9%;top:15%;color:var(--coral)}.spark.two{left:8%;bottom:18%;color:#8d7de0}
+.stage-note{position:absolute;right:0;bottom:18px;font-size:11px;color:var(--muted);letter-spacing:0}
+@keyframes float{0%,100%{transform:translateY(0) rotateX(-4deg) rotateY(-12deg)}50%{transform:translateY(-16px) rotateX(4deg) rotateY(8deg)}}
+@keyframes orbit{to{transform:rotateX(68deg) rotateZ(332deg)}}
+.section{padding:86px 0;border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:34px}
+.section-head h2{font-size:clamp(42px,7vw,82px);line-height:.88;letter-spacing:-.09em;margin:0;font-weight:760}
+.section-head p{max-width:280px;font-size:14px;line-height:1.45;color:var(--muted);margin:0}
+.schedule{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--ink)}
+.slot{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:20px 18px 20px 0;border-bottom:1px solid var(--line)}
+.slot:nth-child(odd){border-right:1px solid var(--line)}
+.slot:nth-child(even){padding-left:22px}
+.time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:4px;letter-spacing:-.02em}
+.activity{font-size:18px;font-weight:650;letter-spacing:-.055em}
+.sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4;letter-spacing:-.02em}
+.featured{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.game-panel{min-height:590px;border-radius:4px;overflow:hidden;position:relative;padding:30px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.mood-panel{background:var(--lilac)}.emoji-panel{background:var(--acid)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2}
+.panel-index{font-size:12px;font-weight:700}.panel-tag{font-size:10px;border:1px solid #17181666;border-radius:99px;padding:7px 10px;text-transform:uppercase;letter-spacing:.08em}
+.game-panel h3{font-size:clamp(42px,5vw,66px);line-height:.84;letter-spacing:-.09em;margin:44px 0 14px;max-width:420px;position:relative;z-index:2}
+.panel-intro{font-size:14px;line-height:1.45;max-width:360px;position:relative;z-index:2}
+.art-mood{position:absolute;width:230px;height:230px;right:24px;top:90px;opacity:.9;transform:rotate(12deg)}
+.art-mood svg{width:100%;height:100%;overflow:visible}
+.art-emoji{position:absolute;right:15px;top:105px;width:210px;height:200px;display:grid;place-items:center;transform:rotate(-9deg)}
+.emoji-stack{font-size:84px;filter:drop-shadow(9px 12px 0 #17181620);animation:emojiBob 5s ease-in-out infinite}
+.emoji-stack span{position:absolute;font-size:54px;left:5px;top:100px;animation:emojiBob 4s ease-in-out infinite reverse}
+@keyframes emojiBob{50%{transform:translateY(-12px) rotate(7deg)}}
+.playbox{margin-top:auto;background:#f8f7f2e8;border:1px solid #17181620;border-radius:3px;padding:18px;position:relative;z-index:2;backdrop-filter:blur(12px)}
+.playbox h4{font-size:17px;letter-spacing:-.05em;margin:0 0 8px}
+.playbox p{font-size:12px;line-height:1.4;color:#56574f;margin:0 0 14px}
+.canvas-wrap{background:#fff;border:1px solid #d8d6cf;position:relative;overflow:hidden}
+#drawingCanvas{display:block;width:100%;height:180px;touch-action:none;cursor:crosshair}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tool-btn{border:1px solid #c9c7be;background:transparent;padding:8px 11px;font-size:11px;border-radius:99px;cursor:pointer}
+.tool-btn:hover,.tool-btn.active{background:var(--ink);color:white;border-color:var(--ink)}
+.color-dot{width:22px;height:22px;border:2px solid #fff;outline:1px solid #b8b6af;border-radius:50%;padding:0;cursor:pointer}
+.color-dot.active{outline:2px solid var(--ink)}
+.game-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.prompt-display{background:#fff;border:1px solid #d8d6cf;padding:16px;min-height:82px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:700;letter-spacing:-.06em}
+.prompt-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);margin:9px 0 0}
+.timer{font-size:28px;font-weight:750;letter-spacing:-.07em;font-variant-numeric:tabular-nums}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.how{border-top:1px solid var(--ink);padding:18px 10px 0 0}
+.how b{display:block;font-size:12px;margin-bottom:10px}
+.how p{font-size:13px;line-height:1.45;color:var(--muted);margin:0;max-width:300px}
+.activity-shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.shelf-card{background:var(--white);padding:22px;min-height:210px;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .2s}
+.shelf-card:hover{transform:translateY(-4px)}
+.shelf-card h3{font-size:26px;line-height:.95;letter-spacing:-.07em;margin:35px 0 10px}
+.shelf-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:0}
+.shelf-top{font-size:11px;display:flex;justify-content:space-between;color:var(--muted)}
+.footer{padding:28px 0 36px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;font-size:12px;color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:white;padding:12px 18px;border-radius:99px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+button:focus-visible,a:focus-visible{outline:3px solid #4b5e00;outline-offset:3px}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding:60px 0}.stage{height:390px}.featured{grid-template-columns:1fr}.game-panel{min-height:560px}.activity-shelf{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.wrap{width:calc(100% - 36px)}.nav{height:64px}.nav-right{gap:12px;font-size:11px}.nav-right a:not(.nav-cta){display:none}.hero h1{font-size:clamp(70px,19vw,112px)}.stage{height:330px}.sculpture{transform:scale(.8)}.orbit{width:310px;height:310px}.section{padding:60px 0}.section-head{display:block}.section-head p{margin-top:14px}.schedule{grid-template-columns:1fr}.slot:nth-child(odd){border-right:0}.slot:nth-child(even){padding-left:0}.slot{grid-template-columns:125px 1fr}.game-panel{padding:22px;min-height:590px}.art-mood{width:160px;height:160px;top:100px;right:8px}.art-emoji{width:145px;right:0}.emoji-stack{font-size:65px}.activity-shelf{grid-template-columns:1fr}.how-grid{grid-template-columns:1fr}.footer{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="nav">
+  <a class="wordmark" href="#top">KRILLION<span style="color:#8c8d83">.</span></a>
+  <nav class="nav-right"><a href="#schedule">Schedule</a><a href="#games">Games</a><a href="#more">More to play</a><a class="nav-cta" href="#games">Start playing ↗</a></nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-copy">
+    <h1>PLAY<br><span>AFTER</span><br>HOURS.</h1>
+    <div class="hero-desc">A little less agenda. A little more imagination. A short-call playground for games, good company, and questionable drawing skills.</div>
+    <div class="hero-actions"><a class="btn dark" href="#games">Explore the games ↗</a><a class="btn" href="#schedule">View the schedule</a></div>
+  </div>
+  <div class="stage" aria-label="Abstract floating 3D sculpture">
+    <div class="orbit"></div><div class="sculpture"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="sphere"></div></div>
+    <div class="spark one">✳</div><div class="spark two">✳</div>
+    <div class="stage-note">A CALL. A COUPLE OF GAMES. A GOOD TIME.</div>
+  </div>
+</section>
+
+<section class="section" id="schedule">
+  <div class="section-head"><h2>THE<br>LINEUP.</h2><p>Ninety minutes, loosely held together. The games are the main event. The conversations are part of it.</p></div>
+  <div class="schedule">
+    <div class="slot"><div class="time">01:00 AM–01:05 AM</div><div><div class="activity">Opening Remarks</div><div class="sub">Welcome, quick rundown, get everyone settled.</div></div></div>
+    <div class="slot"><div class="time">01:05 AM–01:20 AM</div><div><div class="activity">Krillion Gaming Activity</div><div class="sub">First featured game. Short rounds, keep the pace moving.</div></div></div>
+    <div class="slot"><div class="time">01:20 AM–01:30 AM</div><div><div class="activity">Debriefing & Discussion I</div><div class="sub">Reactions, highlights, and the round's most chaotic moment.</div></div></div>
+    <div class="slot"><div class="time">01:30 AM–01:45 AM</div><div><div class="activity">Jinxed Activity</div><div class="sub">Second featured game. A fresh challenge and a new set of laughs.</div></div></div>
+    <div class="slot"><div class="time">01:45 AM–01:55 AM</div><div><div class="activity">Debriefing & Discussion II</div><div class="sub">Favorite twists, clever plays, and quick player shout-outs.</div></div></div>
+    <div class="slot"><div class="time">01:55 AM–02:15 AM</div><div><div class="activity">Free Play</div><div class="sub">Pick a mini-game, replay a favorite, or just hang out.</div></div></div>
+    <div class="slot"><div class="time">02:15 AM–02:25 AM</div><div><div class="activity">General Debriefing & Open Discussion</div><div class="sub">Best moments, suggestions, and what should return next time.</div></div></div>
+    <div class="slot"><div class="time">02:25 AM–02:30 AM</div><div><div class="activity">Closing Remarks</div><div class="sub">Final shout-outs and sign-off.</div></div></div>
+  </div>
+</section>
+
+<section class="section" id="games">
+  <div class="section-head"><h2>MAKE<br>SOMETHING.<br>GUESS SOMETHING.</h2><p>Two quick games built for the call. No downloads, no complicated setup. Just open the prompt and play.</p></div>
+  <div class="featured">
+    <article class="game-panel mood-panel">
+      <div class="panel-head"><span class="panel-index">01 / DRAW YOUR MOOD</span><span class="panel-tag">Make it visual</span></div>
+      <div class="art-mood" aria-hidden="true"><svg viewBox="0 0 240 240" fill="none"><path d="M122 15C157 9 201 36 218 75C235 115 210 173 174 204C139 234 84 230 47 201C10 172 3 117 24 75C44 35 83 22 122 15Z" fill="#D8FF43" stroke="#171816" stroke-width="2"/><path d="M68 108C83 89 99 90 112 105M140 103C153 89 171 91 181 108" stroke="#171816" stroke-width="7" stroke-linecap="round"/><path d="M87 151C110 178 151 180 173 146" stroke="#171816" stroke-width="7" stroke-linecap="round"/><path d="M28 40L10 18M202 35L223 13M210 190L232 207" stroke="#171816" stroke-width="3" stroke-linecap="round"/></svg></div>
+      <h3>DRAW<br>YOUR MOOD.</h3>
+      <p class="panel-intro">Turn a feeling into a tiny masterpiece. Abstract, literal, chaotic. All drawing styles welcome.</p>
+      <div class="playbox">
+        <h4>Your canvas</h4><p>Draw how you're feeling right now. No eraser shame. No art degree required.</p>
+        <div class="canvas-wrap"><canvas id="drawingCanvas" aria-label="Interactive drawing canvas"></canvas></div>
+        <div class="tools">
+          <button class="color-dot active" data-color="#171816" style="background:#171816" aria-label="Black ink"></button>
+          <button class="color-dot" data-color="#ff8069" style="background:#ff8069" aria-label="Coral ink"></button>
+          <button class="color-dot" data-color="#6d5bd0" style="background:#6d5bd0" aria-label="Purple ink"></button>
+          <button class="color-dot" data-color="#4e83d6" style="background:#4e83d6" aria-label="Blue ink"></button>
+          <button class="tool-btn" id="clearCanvas">Clear</button>
+          <button class="tool-btn" id="saveCanvas">Save drawing</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="game-panel emoji-panel">
+      <div class="panel-head"><span class="panel-index">02 / EMOJI CHARADES</span><span class="panel-tag">Read the room</span></div>
+      <div class="art-emoji" aria-hidden="true"><div class="emoji-stack">🤹<span>💥</span></div></div>
+      <h3>ACT IT.<br>EMOJI IT.<br>GUESS IT.</h3>
+      <p class="panel-intro">Get a secret prompt. Perform it with gestures or a string of emojis. Everyone else races to guess.</p>
+      <div class="playbox">
+        <h4>Prompt generator</h4><p>Choose a category, reveal a prompt, then start the round. Keep the answer hidden from the guessers.</p>
+        <div class="game-controls" style="margin-top:0">
+          <button class="tool-btn active" data-category="all">Surprise me</button>
+          <button class="tool-btn" data-category="movie">Movies</button>
+          <button class="tool-btn" data-category="song">Songs</button>
+          <button class="tool-btn" data-category="situation">Situations</button>
+        </div>
+        <div class="prompt-display" id="promptDisplay" aria-live="polite">Ready when you are.</div>
+        <div class="prompt-meta"><span id="categoryLabel">A surprise prompt awaits</span><span class="timer" id="timer">01:00</span></div>
+        <div class="game-controls">
+          <button class="btn dark" id="newPrompt">Get a prompt ↗</button>
+          <button class="btn" id="startTimer">Start timer</button>
+          <button class="tool-btn" id="resetTimer">Reset</button>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>HOW TO<br>PLAY ALONG.</h2><p>Keep the instructions light. The point is to get into the game, not sit through a rules briefing.</p></div>
+  <div class="how-grid">
+    <div class="how"><b>01 / DRAW YOUR MOOD</b><p>Give everyone 90 seconds to draw their current mood. Reveal together. Each person gets a quick 15-second explanation, while the group guesses the feeling.</p></div>
+    <div class="how"><b>02 / EMOJI CHARADES</b><p>One player gets a prompt and has 30–45 seconds to act it out or communicate it through emojis. Everyone guesses in chat. Rotate performers each round.</p></div>
+    <div class="how"><b>03 / KEEP IT MOVING</b><p>Play 3–5 rounds per game. Skip a prompt if it falls flat, let people pass, and award points for creative guesses rather than speed alone.</p></div>
+  </div>
+</section>
+
+<section class="section" id="more">
+  <div class="section-head"><h2>THE SIDE<br>QUESTS.</h2><p>Extra rounds for free play. Pick one when the room wants another game.</p></div>
+  <div class="activity-shelf">
+    <article class="shelf-card"><div class="shelf-top"><span>01 / QUICKFIRE</span><span>5–8 MIN</span></div><h3>Chat Waterfall</h3><p>Everyone types an answer, holds it, then sends on the countdown. The reveal is the game.</p></article>
+    <article class="shelf-card"><div class="shelf-top"><span>02 / TOURNAMENT</span><span>5–10 MIN</span></div><h3>Rock-Paper-Scissors Ladder</h3><p>Pair up, reveal simultaneously, and send winners up the bracket to a tiny grand final.</p></article>
+    <article class="shelf-card"><div class="shelf-top"><span>03 / IMPROV</span><span>5–10 MIN</span></div><h3>Questions Only</h3><p>Hold a conversation where every response must be a question. Hesitate and rotate out.</p></article>
+  </div>
+</section>
+</main>
+<footer class="footer"><a class="wordmark" href="#top">KRILLION.</a><span>Made for the call. Built for the fun.</span></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const toastEl=document.getElementById('toast');
+let toastTimeout;
+function toast(message){toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>toastEl.classList.remove('show'),2200)}
+
+// Drawing canvas: scale for high-DPI displays, support mouse and touch via Pointer Events.
+const canvas=document.getElementById('drawingCanvas');
+const ctx=canvas.getContext('2d');
+let drawing=false,lastPoint=null,ink='#171816';
+function resizeCanvas(){
+  const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);
+  const snapshot=document.createElement('canvas');snapshot.width=canvas.width;snapshot.height=canvas.height;
+  if(snapshot.width&&snapshot.height)snapshot.getContext('2d').drawImage(canvas,0,0);
+  canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(180*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle=ink;
+  if(snapshot.width&&snapshot.height)ctx.drawImage(snapshot,0,0,snapshot.width,snapshot.height,0,0,rect.width,180);
+}
+function pointFromEvent(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+canvas.addEventListener('pointerdown',e=>{drawing=true;lastPoint=pointFromEvent(e);canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=pointFromEvent(e);ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lastPoint.x,lastPoint.y);ctx.lineTo(p.x,p.y);ctx.stroke();lastPoint=p});
+function stopDraw(){drawing=false;lastPoint=null}
+canvas.addEventListener('pointerup',stopDraw);canvas.addEventListener('pointercancel',stopDraw);canvas.addEventListener('pointerleave',e=>{if(e.buttons===0)stopDraw()});
+document.querySelectorAll('.color-dot').forEach(b=>b.addEventListener('click',()=>{ink=b.dataset.color;document.querySelectorAll('.color-dot').forEach(x=>x.classList.toggle('active',x===b))}));
+document.getElementById('clearCanvas').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);toast('Canvas cleared')});
+document.getElementById('saveCanvas').addEventListener('click',()=>{const a=document.createElement('a');a.download='krillion-draw-your-mood.png';a.href=canvas.toDataURL('image/png');a.click();toast('Drawing saved')});
+if('ResizeObserver'in window)new ResizeObserver(resizeCanvas).observe(canvas);else window.addEventListener('resize',resizeCanvas);
+requestAnimationFrame(resizeCanvas);
+
+// Emoji Charades prompt deck and round timer.
+const prompts={
+ movie:['Titanic','Home Alone','Finding Nemo','The Lion King','Jurassic Park','Frozen','Spider-Man','Shrek'],
+ song:['Dancing Queen','Baby Shark','Never Gonna Give You Up','Shape of You','Bohemian Rhapsody','Let It Go','Blinding Lights','Single Ladies'],
+ situation:['Trying to catch a mosquito','Your Wi-Fi disconnects during a meeting','Burning your tongue on hot soup','Walking into the wrong room','Pretending you understand the instructions','A cat knocking something off a table','Waking up late for an exam','Trying to take a group photo']
+};
+let category='all',currentPrompt=null,timeLeft=60,timerInterval=null;
+const promptDisplay=document.getElementById('promptDisplay'),timerEl=document.getElementById('timer'),categoryLabel=document.getElementById('categoryLabel');
+document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.category;document.querySelectorAll('[data-category]').forEach(x=>x.classList.toggle('active',x===b));categoryLabel.textContent=category==='all'?'A surprise prompt awaits':category[0].toUpperCase()+category.slice(1)+' prompt';}));
+function getPrompt(){
+  const keys=category==='all'?Object.keys(prompts):[category],pool=keys.flatMap(k=>prompts[k].map(value=>({category:k,value})));
+  let item=pool[Math.floor(Math.random()*pool.length)];
+  if(pool.length>1&&currentPrompt&&item.value===currentPrompt.value)item=pool[(pool.findIndex(x=>x.value===item.value)+1)%pool.length];
+  currentPrompt=item;promptDisplay.textContent=item.value;categoryLabel.textContent=item.category[0].toUpperCase()+item.category.slice(1)+' / act it out';resetClock();toast('New prompt ready');
+}
+function renderClock(){const m=String(Math.floor(timeLeft/60)).padStart(2,'0'),s=String(timeLeft%60).padStart(2,'0');timerEl.textContent=m+':'+s}
+function resetClock(){clearInterval(timerInterval);timerInterval=null;timeLeft=60;renderClock();document.getElementById('startTimer').textContent='Start timer'}
+function startClock(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;document.getElementById('startTimer').textContent='Resume timer';return}if(timeLeft<=0)timeLeft=60;document.getElementById('startTimer').textContent='Pause timer';timerInterval=setInterval(()=>{timeLeft--;renderClock();if(timeLeft<=0){clearInterval(timerInterval);timerInterval=null;document.getElementById('startTimer').textContent='Start timer';toast('Time! Reveal the answer.')}},1000)}
+document.getElementById('newPrompt').addEventListener('click',getPrompt);
+document.getElementById('startTimer').addEventListener('click',startClock);
+document.getElementById('resetTimer').addEventListener('click',resetClock);
+renderClock();
+</script>
+</body>
+</html>
