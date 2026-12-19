@@ -231,11 +231,185 @@ if('ResizeObserver'in window)new ResizeObserver(resizeCanvas).observe(canvas);el
 requestAnimationFrame(resizeCanvas);
 
 // Emoji Charades prompt deck and round timer.
-const prompts={
- movie:['Titanic','Home Alone','Finding Nemo','The Lion King','Jurassic Park','Frozen','Spider-Man','Shrek'],
- song:['Dancing Queen','Baby Shark','Never Gonna Give You Up','Shape of You','Bohemian Rhapsody','Let It Go','Blinding Lights','Single Ladies'],
- situation:['Trying to catch a mosquito','Your Wi-Fi disconnects during a meeting','Burning your tongue on hot soup','Walking into the wrong room','Pretending you understand the instructions','A cat knocking something off a table','Waking up late for an exam','Trying to take a group photo']
+
+const prompts = {
+  movie: [
+    // Classics and crowd favorites
+    'Titanic',
+    'Home Alone',
+    'Finding Nemo',
+    'The Lion King',
+    'Jurassic Park',
+    'Frozen',
+    'Spider-Man',
+    'Shrek',
+    'Harry Potter',
+    'The Avengers',
+    'Toy Story',
+    'The Matrix',
+    'Pirates of the Caribbean',
+    'The Incredibles',
+    'Ratatouille',
+    'Kung Fu Panda',
+    'Despicable Me',
+    'The Hunger Games',
+    'Jaws',
+    'The Dark Knight',
+
+    // Modern blockbusters and streaming-era hits
+    'Barbie',
+    'Oppenheimer',
+    'Dune',
+    'Wicked',
+    'Inside Out 2',
+    'Deadpool & Wolverine',
+    'Spider-Man: Across the Spider-Verse',
+    'The Super Mario Bros. Movie',
+    'Avatar',
+    'Everything Everywhere All at Once',
+    'The Batman',
+    'Top Gun: Maverick',
+    'Encanto',
+    'Moana',
+    'Coco',
+    'Black Panther',
+    'Wednesday',
+    'Squid Game',
+    'Stranger Things',
+    'The Minecraft Movie',
+
+    // Extra pop culture picks
+    'KPop Demon Hunters',
+    'The Devil Wears Prada',
+    'Mean Girls',
+    'Kung Fu Panda 4',
+    'The Greatest Showman',
+    'Minions',
+    'The Notebook',
+    'The Conjuring',
+    'The Truman Show',
+    'Mission: Impossible'
+  ],
+
+  song: [
+    // Original crowd favorites
+    'Dancing Queen',
+    'Baby Shark',
+    'Never Gonna Give You Up',
+    'Shape of You',
+    'Bohemian Rhapsody',
+    'Let It Go',
+    'Blinding Lights',
+    'Single Ladies',
+    'Uptown Funk',
+    'Shake It Off',
+    'Gangnam Style',
+    'Thriller',
+    'Billie Jean',
+    'YMCA',
+    'Macarena',
+    'Happy',
+    'Despacito',
+    'Old Town Road',
+    'We Will Rock You',
+    'Stayin’ Alive',
+
+    // Modern hits and viral songs
+    'APT.',
+    'Espresso',
+    'Die With a Smile',
+    'Birds of a Feather',
+    'Golden',
+    'Not Like Us',
+    'Flowers',
+    'As It Was',
+    'Levitating',
+    'Anti-Hero',
+    'Paint The Town Red',
+    'Unholy',
+    'Water',
+    'Calm Down',
+    'Cupid',
+    'Dynamite',
+    'How You Like That',
+    'Super Shy',
+    'Pink Venom',
+    'Seven',
+
+    // Internet classics and party anthems
+    'What Does the Fox Say?',
+    'The Ketchup Song',
+    'Never Say Never',
+    'Call Me Maybe',
+    'Party Rock Anthem',
+    'The Fox',
+    'I Gotta Feeling',
+    'Mr. Brightside',
+    'Take On Me',
+    'Sweet Caroline'
+  ],
+
+  situation: [
+    // Everyday chaos
+    'Trying to catch a mosquito',
+    'Your Wi-Fi disconnects during a meeting',
+    'Burning your tongue on hot soup',
+    'Walking into the wrong room',
+    'Pretending you understand the instructions',
+    'A cat knocking something off a table',
+    'Waking up late for an exam',
+    'Trying to take a group photo',
+    'Stepping on LEGO',
+    'Trying to open a stubborn jar',
+
+    // Digital-age problems
+    'Accidentally opening the front camera',
+    'Sending a screenshot to the person in the screenshot',
+    'Your phone falling on your face while scrolling',
+    'Trying to find your phone while holding it',
+    'Doomscrolling at 3 AM',
+    'Joining a video call with your microphone unmuted',
+    'Lagging during an important online presentation',
+    'Trying to look busy when your boss walks by',
+    'Getting left on read',
+    'Your phone battery dying at 1 percent',
+    'Trying to scan a QR code that will not load',
+    'Typing a long message then deleting it',
+    'Accidentally liking an old social media post',
+    'Taking 100 selfies and liking none',
+    'Trying to explain a meme to someone who does not get it',
+
+    // Meme-worthy behavior
+    'Having main character energy while walking',
+    'Doing a dramatic TikTok transition',
+    'An NPC repeating the same action',
+    'Trying to rizz someone up',
+    'Getting caught in 4K',
+    'Acting unbothered while clearly bothered',
+    'Doing the side-eye after hearing gossip',
+    'Trying to look mysterious in a photo',
+    'Having a full conversation with yourself',
+    'Trying to touch grass after being online all day',
+
+    // Pure physical comedy
+    'A penguin trying to walk in high heels',
+    'A zombie trying to use a smartphone',
+    'Trying to run in a dream',
+    'A superhero whose powers keep failing',
+    'Being chased by an imaginary bee',
+    'Trying to sneak snacks into a movie theater',
+    'A waiter dropping an imaginary tray',
+    'Trying to dance when you do not know the choreography',
+    'Realizing you waved back at someone who was waving at another person',
+    'Trying to stay awake during a boring lecture',
+    'Walking confidently then tripping over nothing',
+    'Trying to act normal after embarrassing yourself',
+    'Opening the fridge repeatedly hoping new food appears',
+    'Trying to take a group photo with one person blinking',
+    'Realizing you have been talking while muted'
+  ]
 };
+
 let category='all',currentPrompt=null,timeLeft=60,timerInterval=null;
 const promptDisplay=document.getElementById('promptDisplay'),timerEl=document.getElementById('timer'),categoryLabel=document.getElementById('categoryLabel');
 document.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{category=b.dataset.category;document.querySelectorAll('[data-category]').forEach(x=>x.classList.toggle('active',x===b));categoryLabel.textContent=category==='all'?'A surprise prompt awaits':category[0].toUpperCase()+category.slice(1)+' prompt';}));
